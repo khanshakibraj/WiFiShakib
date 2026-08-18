@@ -1,0 +1,35 @@
+--- server.ts
++++ server.ts
+@@ -414,6 +414,33 @@
+     });
+   });
+ 
++  bot.onText(/^\/(blocklist|blocked)$/i, (msg) => {
++    requireAdmin(msg, async () => {
++      try {
++        const q = query(collection(db, 'customers'), where('status', '==', 'blocked'));
++        // Note: also checking isBlocked just in case, but firebase query is on status
++        const snap = await getDocs(q);
++        if (snap.empty) {
++          bot?.sendMessage(msg.chat.id, "🎉 No blocked customers found.");
++          return;
++        }
++        let resp = `⛔ <b>BLOCKED CUSTOMERS (${snap.size})</b>\n\n`;
++        let count = 0;
++        snap.forEach(d => {
++          const c = d.data();
++          count++;
++          resp += `${count}. 👤 <b>${c.customerName}</b>\n` +
++                  `📱 Number: <code>${c.phoneNumber}</code>\n` +
++                  `🏠 Room: ${c.roomNumber}\n` +
++                  `💰 Due: QAR ${c.totalUnpaid || 0}\n\n`;
++        });
++        bot?.sendMessage(msg.chat.id, resp, { parse_mode: 'HTML' });
++      } catch(e) {
++        bot?.sendMessage(msg.chat.id, "Error fetching blocked customers.");
++      }
++    });
++  });
++
+   bot.onText(/\/users/, (msg) => {
+     requireAdmin(msg, async () => {

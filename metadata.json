@@ -1,0 +1,6 @@
+{
+  "name": "PayManage",
+  "description": "A comprehensive Payment & Room/Number Management system with PDF reports.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
